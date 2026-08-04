@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="description" content="Palestra di goniometria: teoria, esempi svolti, flashcards, quiz, circonferenza interattiva e formulario. Ripasso completo per la scuola secondaria di II grado.">
+<title>Palestra di Goniometria</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html { background: #eef2ff; }
+  body { -webkit-text-size-adjust: 100%; }
+  .fml { font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+  .card-face { transition: transform .18s ease, box-shadow .18s ease; }
+  .card-face:hover { transform: scale(1.02); }
+  #circleSvg { touch-action: none; user-select: none; }
+  table.gt { border-collapse: collapse; width: 100%; }
+  table.gt th, table.gt td { padding: .5rem .6rem; text-align: center; font-size: .875rem; }
+  table.gt thead th { background: #4f46e5; color: #fff; font-weight: 700; }
+  table.gt tbody tr:nth-child(even) { background: #eef2ff; }
+  table.gt td:first-child, table.gt th:first-child { text-align: left; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+
+<div class="max-w-4xl mx-auto p-4">
+  <h1 class="text-4xl font-bold text-indigo-900 mb-2 text-center">📐 Palestra di Goniometria</h1>
+  <p class="text-center text-indigo-700 mb-6">Teoria, esempi, flashcards, quiz e circonferenza interattiva</p>
+
+  <div id="tabs" class="flex gap-2 mb-6 flex-wrap justify-center"></div>
+
+  <div id="content" class="bg-white rounded-xl shadow-lg p-6"></div>
+
+  <p class="text-center text-sm text-indigo-700 mt-6">
+    Ricavata da 12 pagine di appunti manoscritti ·
+    <a class="underline font-semibold hover:text-indigo-900" href="formulario-goniometria.html">apri il formulario completo</a>
+  </p>
+</div>
+
+<script>
+/* ============================================================ ICONE (lucide) */
+const ico = (paths, size = 18) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" class="shrink-0">${paths}</svg>`;
+
+const I = {
+  book: ico('<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'),
+  bulb: ico('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>'),
+  layers: ico('<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>'),
+  check: ico('<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>'),
+  file: ico('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'),
+  compass: ico('<path d="m16.24 7.76-1.8 5.41a2 2 0 0 1-1.27 1.27l-5.41 1.8 1.8-5.41a2 2 0 0 1 1.27-1.27z"/><circle cx="12" cy="12" r="10"/>'),
+  rotate: ico('<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>'),
+  x: ico('<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>', 16),
+  ok: ico('<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>', 16),
+  left: ico('<path d="m15 18-6-6 6-6"/>'),
+  right: ico('<path d="m9 18 6-6-6-6"/>')
+};
+
+/* ============================================================ CONTENUTI */
+
+const teoria = [
+  { n: 1, c: 'blue', t: 'La misura degli angoli', sub: 'Angolo orientato',
+    def: 'si chiama <em>angolo</em> ciascuna delle due parti di piano delimitate da due semirette con la stessa origine. In goniometria lo si aggancia agli assi cartesiani: vertice nell\'origine, primo lato sul semiasse positivo delle ascisse, secondo lato ottenuto ruotando attorno al vertice.',
+    body: 'Il verso della rotazione dà il segno: <strong>antiorario &rarr; &theta; &gt; 0</strong>, <strong>orario &rarr; &theta; &lt; 0</strong>. Gli angoli si misurano in gradi sessagesimali (angolo giro = 360&deg;, con 1&deg; = 60&prime; e 1&prime; = 60&Prime;), in gradi centesimali (angolo retto = 100<sup>G</sup>, quasi mai usati) e soprattutto in <strong>radianti</strong>.',
+    nota: 'Togliere un angolo significa andare in senso orario. E 360 &egrave; scelto perch&eacute; divisibile per moltissimi interi: 2, 3, 4, 5, 6, 8, 9, 10, 12&hellip;' },
+
+  { n: 2, c: 'cyan', t: 'Il radiante', sub: 'Un angolo misurato con un rapporto',
+    def: 'l\'ampiezza in radianti &egrave; il rapporto fra l\'arco sotteso e il raggio, <span class="fml font-semibold">&theta; = &#8467; / r</span>. Essendo il quoziente di due lunghezze, il radiante &egrave; un <strong>numero puro</strong>: non ha unit&agrave; di misura.',
+    body: 'Per l\'angolo giro l\'arco vale 2&pi;r, quindi &theta; = 2&pi;r/r = 2&pi; rad: da qui la relazione chiave <span class="fml font-semibold">&pi; rad = 180&deg;</span>, che d&agrave; le due conversioni <span class="fml">&theta;<sub>rad</sub> = &theta;&deg; &middot; &pi;/180&deg;</span> e <span class="fml">&theta;&deg; = &theta;<sub>rad</sub> &middot; 180&deg;/&pi;</span>. Dalla stessa proporzione seguono <span class="fml font-semibold">&#8467; = &theta;r</span> e <span class="fml font-semibold">A<sub>settore</sub> = &frac12; &theta; r&sup2;</span>.',
+    nota: 'Le formule dell\'arco e del settore valgono <strong>solo</strong> con &theta; in radianti. Da ricordare: 1&deg; &asymp; 0,01745 rad e 1 rad &asymp; 57,3&deg;.' },
+
+  { n: 3, c: 'teal', t: 'La circonferenza goniometrica', sub: 'Dove vivono seno, coseno e tangente',
+    def: '&egrave; la circonferenza di raggio 1 centrata nell\'origine, <span class="fml">&#119966;: x&sup2; + y&sup2; = 1</span>. Preso su di essa il punto P individuato dall\'angolo &theta;, si definiscono <strong>cos &theta; = ascissa di P</strong>, <strong>sin &theta; = ordinata di P</strong> e <strong>tan &theta; = ordinata / ascissa</strong>.',
+    body: 'Poich&eacute; P sta sulla circonferenza di raggio 1, le due proiezioni non possono superare il raggio: <span class="fml">&minus;1 &le; cos &theta; &le; 1</span> e <span class="fml">&minus;1 &le; sin &theta; &le; 1</span>. La tangente invece si legge sulla retta verticale condotta per A(1;0), dove la prolunga del raggio OP va a incontrarla: pu&ograve; quindi assumere qualsiasi valore reale.',
+    nota: 'La tangente goniometrica <strong>&egrave; la pendenza</strong>: la retta y = mx forma con l\'asse x l\'angolo &theta; tale che m = tan &theta;. Una strada al 15% sale di arctan(0,15) &asymp; 8,5&deg;.' },
+
+  { n: 4, c: 'purple', t: 'Segni e valori notevoli', sub: 'Quadrante per quadrante',
+    def: 'il segno delle tre funzioni dipende solo dal quadrante in cui cade P. Nel I sono tutte positive; nel II solo il seno; nel III solo la tangente; nel IV solo il coseno.',
+    body: 'I valori degli angoli notevoli si ricostruiscono con un trucco: si scrivono in fila 0, 1, 2, 3, 4, li si mette sotto radice e si divide per 2 &mdash; si ottiene la riga del <strong>seno</strong> per 0&deg;, 30&deg;, 45&deg;, 60&deg;, 90&deg;. La riga del <strong>coseno</strong> &egrave; la stessa letta al contrario, e la <strong>tangente</strong> &egrave; il loro quoziente.',
+    nota: 'Mnemonica dei segni: <strong>T</strong>utte &rarr; <strong>S</strong>eno &rarr; <strong>T</strong>angente &rarr; <strong>C</strong>oseno, cio&egrave; ci&ograve; che &egrave; positivo rispettivamente nel I, II, III e IV quadrante.' },
+
+  { n: 5, c: 'green', t: 'Le due relazioni fondamentali', sub: 'Tutto il resto si ricava da qui',
+    def: 'sostituendo x = cos &theta; e y = sin &theta; nell\'equazione della circonferenza si ottiene la <strong>prima relazione fondamentale</strong>, <span class="fml font-semibold">cos&sup2;&theta; + sin&sup2;&theta; = 1</span>, valida per ogni &theta; reale. La <strong>seconda</strong> &egrave; la definizione stessa di tangente: <span class="fml font-semibold">tan &theta; = sin &theta; / cos &theta;</span>, con cos &theta; &ne; 0.',
+    body: 'Ne discendono <span class="fml">cos &theta; = &plusmn;&radic;(1 &minus; sin&sup2;&theta;)</span> e <span class="fml">sin &theta; = &plusmn;&radic;(1 &minus; cos&sup2;&theta;)</span>. Utili anche le derivate: <span class="fml">1 + tan&sup2;&theta; = 1/cos&sup2;&theta;</span>, quindi <span class="fml">cos&sup2;&theta; = 1/(1 + tan&sup2;&theta;)</span> e <span class="fml">sin&sup2;&theta; = tan&sup2;&theta;/(1 + tan&sup2;&theta;)</span>.',
+    nota: 'Il &plusmn; non &egrave; un dettaglio: la scelta del segno dipende dal quadrante di P. Prima di scrivere il risultato, <strong>disegna sempre il quadrante</strong> &mdash; &egrave; l\'errore numero uno nei compiti.' },
+
+  { n: 6, c: 'orange', t: 'Grafici e propriet&agrave;', sub: 'Sinusoide, cosinusoide, tangentoide',
+    def: 'seno e coseno hanno dominio &#8477;, immagine [&minus;1; 1] e periodo 2&pi;; la tangente ha dominio &#8477; privato di &pi;/2 + k&pi;, immagine &#8477; e periodo &pi;.',
+    body: 'Il seno &egrave; <strong>dispari</strong> (simmetrico rispetto all\'origine), il coseno &egrave; <strong>pari</strong> (simmetrico rispetto all\'asse y), la tangente &egrave; dispari. La cosinusoide &egrave; la sinusoide traslata di &pi;/2 verso sinistra: <span class="fml">cos x = sin(x + &pi;/2)</span>. La tangente ha un asintoto verticale in ogni &pi;/2 + k&pi; ed &egrave; <strong>crescente su ogni ramo</strong>.',
+    nota: 'Il periodo della tangente &egrave; &pi;, <strong>non</strong> 2&pi;. &Egrave; la domanda trabocchetto pi&ugrave; frequente all\'interrogazione.' },
+
+  { n: 7, c: 'rose', t: 'Funzioni reciproche e inverse', sub: 'sec, csc, cot e gli archi',
+    def: 'le reciproche sono <span class="fml">csc x = 1/sin x</span>, <span class="fml">sec x = 1/cos x</span>, <span class="fml">cot x = 1/tan x = cos x / sin x</span>. Le inverse sono arcsin, arccos e arctan, e si ottengono restringendo il dominio della funzione di partenza fino a renderla iniettiva.',
+    body: 'Per disegnare 1/f(x) bastano quattro regole: dove f vale 1 o &minus;1 i due grafici <strong>si toccano</strong>; dove f si annulla nasce un <strong>asintoto verticale</strong>; e dove f tende a &plusmn;&infin; il reciproco <strong>tende all\'asse x</strong>. Quanto alle inverse: arcsin ha immagine [&minus;&pi;/2; &pi;/2] ed &egrave; crescente, arccos ha immagine [0; &pi;] ed &egrave; decrescente, arctan ha immagine ]&minus;&pi;/2; &pi;/2[ con due asintoti orizzontali.',
+    nota: 'Il grafico di f&#8315;&sup1; &egrave; simmetrico a quello di f rispetto alla bisettrice y = x. E attenzione: arcsin restituisce <strong>un solo</strong> valore, mentre l\'equazione sin x = m ne ha infiniti.' },
+
+  { n: 8, c: 'indigo', t: 'Gli angoli associati', sub: 'Una regola sola, invece di venti formule',
+    def: 'sono le funzioni degli angoli che differiscono da &theta; per multipli di 90&deg;. Invece di impararle a memoria conviene ricordare una regola generale e ricavarle sul momento.',
+    body: 'Se si parte da un multiplo <strong>dispari</strong> di &pi;/2 (cio&egrave; dall\'asse verticale), le funzioni <strong>si scambiano</strong>: seno con coseno, tangente con cotangente. Se si parte da un multiplo <strong>pari</strong> (0, &pi;, 2&pi;, cio&egrave; dall\'asse orizzontale) le funzioni <strong>restano le stesse</strong>. Il segno si legge poi dal quadrante in cui cade l\'angolo finale.',
+    nota: 'Esempio: &pi;/2 + &theta; parte dall\'asse verticale, quindi sin diventa cos; l\'angolo finisce nel II quadrante dove il coseno &egrave; negativo, quindi cos(&pi;/2 + &theta;) = &minus;sin &theta;.' },
+
+  { n: 9, c: 'amber', t: 'Formule ed equazioni elementari', sub: 'Addizione, duplicazione, bisezione, parametriche',
+    def: 'dalle formule di addizione discende tutto il resto: ponendo &beta; = &alpha; si ottengono le formule di duplicazione, e da quelle di duplicazione, con un cambio di variabile, quelle di bisezione.',
+    body: 'Le equazioni elementari sono sin x = m, cos x = m e tan x = m. Si risolvono graficamente: per il seno si taglia la circonferenza con la retta <strong>orizzontale</strong> y = m (soluzioni &alpha; e &pi; &minus; &alpha;), per il coseno con la retta <strong>verticale</strong> x = m (soluzioni &plusmn;&alpha;), per la tangente si segna m sulla tangente in A(1;0) e si collega con l\'origine (soluzione &alpha; + k&pi;, una sola famiglia).',
+    nota: 'Non memorizzare duplicazione e bisezione: <strong>impara a ricavarle</strong> dalle formule di addizione. Venti secondi, e diventi immune agli errori di trascrizione.' }
+];
+
+const esempi = [
+  { c: 'blue', t: 'Da gradi a radianti e ritorno',
+    prob: 'Convertire 135&deg; in radianti e 5&pi;/6 rad in gradi.',
+    steps: ['135&deg; &middot; &pi;/180&deg; = 135&pi;/180 = 3&pi;/4 rad',
+            '(5&pi;/6) &middot; 180&deg;/&pi; = 5 &middot; 180&deg;/6 = 150&deg;'],
+    ver: '3&pi;/4 &asymp; 2,36 rad &asymp; 135&deg;. Torna.' },
+
+  { c: 'cyan', t: 'Arco percorso e area spazzata',
+    prob: 'Una ruota di raggio r = 40 cm compie una rotazione di &theta; = &pi;/3. Quanto arco percorre un punto del bordo, e che area spazza il raggio?',
+    steps: ['&#8467; = &theta; &middot; r = (&pi;/3) &middot; 40 &asymp; 41,9 cm',
+            'A = &frac12; &theta; r&sup2; = &frac12; &middot; (&pi;/3) &middot; 40&sup2; &asymp; 838 cm&sup2;'],
+    ver: '&pi;/3 &egrave; un sesto di giro: A &asymp; 838 cm&sup2; contro un cerchio intero di &asymp; 5027 cm&sup2;, cio&egrave; un sesto. Torna.' },
+
+  { c: 'teal', t: 'Dal seno al coseno, con il quadrante',
+    prob: 'Sapendo che sin &theta; = 3/5 e che &theta; sta nel II quadrante, calcolare cos &theta; e tan &theta;.',
+    steps: ['Prima relazione: cos &theta; = &plusmn;&radic;(1 &minus; 9/25) = &plusmn;&radic;(16/25) = &plusmn;4/5',
+            'Nel II quadrante il coseno &egrave; negativo &rArr; cos &theta; = &minus;4/5',
+            'tan &theta; = sin &theta; / cos &theta; = (3/5) / (&minus;4/5) = &minus;3/4'],
+    ver: 'Nel II quadrante la tangente &egrave; negativa. Torna.' },
+
+  { c: 'purple', t: 'cos 15&deg; in forma esatta',
+    prob: 'Calcolare cos 15&deg; senza calcolatrice.',
+    steps: ['15&deg; = 45&deg; &minus; 30&deg;, quindi uso la sottrazione',
+            'cos(45&deg; &minus; 30&deg;) = cos45&deg; cos30&deg; + sin45&deg; sin30&deg;',
+            '= (&radic;2/2)(&radic;3/2) + (&radic;2/2)(1/2) = (&radic;6 + &radic;2)/4'],
+    ver: '(&radic;6 + &radic;2)/4 &asymp; 0,966, e 15&deg; &egrave; vicino a 0&deg; dove il coseno vale 1. Torna.' },
+
+  { c: 'green', t: 'sin 22,5&deg; con la bisezione',
+    prob: 'Calcolare sin 22,5&deg; sapendo che cos 45&deg; = &radic;2/2.',
+    steps: ['22,5&deg; &egrave; met&agrave; di 45&deg;: sin(&theta;/2) = &plusmn;&radic;((1 &minus; cos&theta;)/2)',
+            'sin 22,5&deg; = +&radic;((1 &minus; &radic;2/2)/2) = &radic;(2 &minus; &radic;2) / 2',
+            'Segno positivo perch&eacute; 22,5&deg; sta nel I quadrante'],
+    ver: '&radic;(2 &minus; &radic;2)/2 &asymp; 0,383, fra sin 0&deg; = 0 e sin 30&deg; = 0,5. Torna.' },
+
+  { c: 'amber', t: 'Un\'equazione lineare con le parametriche',
+    prob: 'Risolvere 3 sin &alpha; + 4 cos &alpha; = 5.',
+    steps: ['Pongo t = tan(&alpha;/2): sin &alpha; = 2t/(1+t&sup2;), cos &alpha; = (1&minus;t&sup2;)/(1+t&sup2;)',
+            '3 &middot; 2t/(1+t&sup2;) + 4 &middot; (1&minus;t&sup2;)/(1+t&sup2;) = 5',
+            '6t + 4 &minus; 4t&sup2; = 5 + 5t&sup2; &rArr; 9t&sup2; &minus; 6t + 1 = 0',
+            '(3t &minus; 1)&sup2; = 0 &rArr; t = 1/3 &rArr; &alpha; = 2 arctan(1/3) + 2k&pi;'],
+    ver: 'Con t = 1/3 si ha sin &alpha; = 3/5 e cos &alpha; = 4/5: 3(3/5) + 4(4/5) = 25/5 = 5. Torna.' }
+];
+
+const flashcards = [
+  { d: 'Come si definisce l\'angolo in radianti?', r: '&theta; = &#8467; / r, cio&egrave; arco diviso raggio. &Egrave; un numero puro.' },
+  { d: 'Quanto vale &pi; rad in gradi?', r: '180&deg;' },
+  { d: 'Lunghezza dell\'arco sotteso da &theta;', r: '&#8467; = &theta; &middot; r, con &theta; in radianti' },
+  { d: 'Area del settore circolare', r: 'A = &frac12; &theta; r&sup2;, con &theta; in radianti' },
+  { d: 'Equazione della circonferenza goniometrica', r: 'x&sup2; + y&sup2; = 1' },
+  { d: 'Che cosa sono cos &theta; e sin &theta; sulla circonferenza?', r: 'L\'ascissa e l\'ordinata del punto P' },
+  { d: 'Prima relazione fondamentale', r: 'cos&sup2;&theta; + sin&sup2;&theta; = 1' },
+  { d: 'Seconda relazione fondamentale', r: 'tan &theta; = sin &theta; / cos &theta;, con cos &theta; &ne; 0' },
+  { d: 'Valori di sin, cos e tan per 30&deg;', r: 'sin = 1/2, cos = &radic;3/2, tan = &radic;3/3' },
+  { d: 'Valori di sin, cos e tan per 45&deg;', r: 'sin = cos = &radic;2/2, tan = 1' },
+  { d: 'Valori di sin, cos e tan per 60&deg;', r: 'sin = &radic;3/2, cos = 1/2, tan = &radic;3' },
+  { d: 'In quali quadranti il seno &egrave; positivo?', r: 'I e II' },
+  { d: 'In quali quadranti la tangente &egrave; positiva?', r: 'I e III' },
+  { d: 'Periodo di seno e coseno', r: '2&pi;' },
+  { d: 'Periodo della tangente', r: '&pi;' },
+  { d: 'Dominio della tangente', r: '&#8477; privato di &pi;/2 + k&pi;' },
+  { d: 'Quale funzione &egrave; pari, e quali dispari?', r: 'Pari: coseno. Dispari: seno e tangente.' },
+  { d: 'Definizione di cotangente', r: 'cot x = 1/tan x = cos x / sin x, con x &ne; k&pi;' },
+  { d: 'Immagine di y = arcsin x', r: '[&minus;&pi;/2 ; &pi;/2]' },
+  { d: 'Immagine di y = arccos x', r: '[0 ; &pi;]' },
+  { d: 'Immagine di y = arctan x', r: ']&minus;&pi;/2 ; &pi;/2[, con due asintoti orizzontali' },
+  { d: 'cos(&minus;&theta;) e sin(&minus;&theta;)', r: 'cos(&minus;&theta;) = cos &theta;; sin(&minus;&theta;) = &minus;sin &theta;' },
+  { d: 'sin(&pi;/2 + &theta;) e cos(&pi;/2 + &theta;)', r: 'sin(&pi;/2 + &theta;) = cos &theta;; cos(&pi;/2 + &theta;) = &minus;sin &theta;' },
+  { d: 'Formula di addizione del coseno', r: 'cos(&alpha; + &beta;) = cos&alpha; cos&beta; &minus; sin&alpha; sin&beta;' },
+  { d: 'Formula di addizione del seno', r: 'sin(&alpha; + &beta;) = sin&alpha; cos&beta; + cos&alpha; sin&beta;' },
+  { d: 'tan(&alpha; &minus; &beta;)', r: '(tan&alpha; &minus; tan&beta;) / (1 + tan&alpha; tan&beta;) &mdash; sotto il segno &egrave; opposto' },
+  { d: 'Formule di duplicazione di seno e coseno', r: 'sin 2&alpha; = 2 sin&alpha; cos&alpha;; cos 2&alpha; = cos&sup2;&alpha; &minus; sin&sup2;&alpha;' },
+  { d: 'tan 2&alpha;', r: '2 tan&alpha; / (1 &minus; tan&sup2;&alpha;)' },
+  { d: 'Formule parametriche con t = tan(&alpha;/2)', r: 'sin&alpha; = 2t/(1+t&sup2;); cos&alpha; = (1&minus;t&sup2;)/(1+t&sup2;)' },
+  { d: 'Soluzioni di sin x = m', r: 'x = &alpha; + 2k&pi; oppure x = &pi; &minus; &alpha; + 2k&pi;' },
+  { d: 'Soluzioni di cos x = m', r: 'x = &plusmn;&alpha; + 2k&pi;' },
+  { d: 'Soluzioni di tan x = m', r: 'x = &alpha; + k&pi; &mdash; una sola famiglia' }
+];
+
+const quiz = [
+  { d: 'Quanto misura in radianti un angolo di 135&deg;?',
+    o: ['3&pi;/4', '4&pi;/3', '2&pi;/3', '5&pi;/6'], k: 0,
+    sp: '135 &middot; &pi;/180 = 3&pi;/4.' },
+  { d: 'Qual &egrave; il periodo della funzione tangente?',
+    o: ['2&pi;', '&pi;', '&pi;/2', '4&pi;'], k: 1,
+    sp: 'Due punti diametralmente opposti hanno la stessa tangente: il periodo &egrave; &pi;, non 2&pi;.' },
+  { d: 'L\'immagine della funzione y = arcsin x &egrave;&hellip;',
+    o: ['[&minus;&pi; ; &pi;]', '[0 ; &pi;]', '[&minus;&pi;/2 ; &pi;/2]', '&#8477;'], k: 2,
+    sp: 'Il dominio del seno va ristretto a [&minus;&pi;/2; &pi;/2], che diventa l\'immagine dell\'inversa.' },
+  { d: 'Il denominatore della formula di tan(&alpha; &minus; &beta;) &egrave;&hellip;',
+    o: ['1 &minus; tan&alpha; tan&beta;', '1 + tan&alpha; tan&beta;', 'tan&alpha; tan&beta;', '1 &minus; tan&sup2;&alpha;'], k: 1,
+    sp: 'Sopra come chiedi, sotto il contrario: al numeratore il meno, al denominatore il pi&ugrave;.' },
+  { d: 'Se sin &theta; = 3/5 e &theta; sta nel II quadrante, quanto vale cos &theta;?',
+    o: ['4/5', '&minus;4/5', '&plusmn;4/5', '&minus;3/4'], k: 1,
+    sp: 'La prima relazione d&agrave; &plusmn;4/5; nel II quadrante il coseno &egrave; negativo.' },
+  { d: 'Quale delle tre funzioni &egrave; pari?',
+    o: ['il seno', 'il coseno', 'la tangente', 'nessuna'], k: 1,
+    sp: 'cos(&minus;&theta;) = cos &theta;: il grafico &egrave; simmetrico rispetto all\'asse y.' },
+  { d: 'Le soluzioni di sin x = m (con &minus;1 &le; m &le; 1) sono&hellip;',
+    o: ['x = &plusmn;&alpha; + 2k&pi;', 'x = &alpha; + k&pi;', 'x = &alpha; + 2k&pi; &or; x = &pi; &minus; &alpha; + 2k&pi;', 'x = &alpha; + 2k&pi;'], k: 2,
+    sp: 'La retta orizzontale y = m taglia la circonferenza in due punti simmetrici rispetto all\'asse y.' },
+  { d: 'La formula corretta della tangente duplicata &egrave;&hellip;',
+    o: ['2tan&alpha; / (1 &minus; tan&alpha;)', '2tan&alpha; / (1 + tan&sup2;&alpha;)', '2tan&alpha; / (1 &minus; tan&sup2;&alpha;)', 'tan&sup2;&alpha; / (1 &minus; tan&alpha;)'], k: 2,
+    sp: 'Verifica con &alpha; = &pi;/6: 2(&radic;3/3) / (1 &minus; 1/3) = &radic;3 = tan(&pi;/3).' },
+  { d: 'La formula &#8467; = &theta; &middot; r vale a patto che &theta; sia espresso&hellip;',
+    o: ['in gradi sessagesimali', 'in radianti', 'in gradi centesimali', 'in una qualsiasi unit&agrave;'], k: 1,
+    sp: 'Nasce dal rapporto &theta; = &#8467;/r, che &egrave; la definizione stessa di radiante.' },
+  { d: 'Per quali valori la cotangente non &egrave; definita?',
+    o: ['x = &pi;/2 + k&pi;', 'x = k&pi;', 'x = 2k&pi;', 'per nessuno'], k: 1,
+    sp: 'cot x = cos x / sin x: si annulla il denominatore dove sin x = 0, cio&egrave; in x = k&pi;.' },
+  { d: 'Ponendo t = tan(&alpha;/2), il seno vale&hellip;',
+    o: ['2t / (1 + t)', '2t / (1 + t&sup2;)', '2t / (1 &minus; t&sup2;)', '(1 &minus; t&sup2;) / (1 + t&sup2;)'], k: 1,
+    sp: 'Il quadrato al denominatore ci vuole: 2t/(1&minus;t&sup2;) &egrave; la tangente, (1&minus;t&sup2;)/(1+t&sup2;) il coseno.' },
+  { d: 'In quale quadrante il coseno &egrave; negativo e la tangente positiva?',
+    o: ['I', 'II', 'III', 'IV'], k: 2,
+    sp: 'Nel III seno e coseno sono entrambi negativi, quindi il loro rapporto &egrave; positivo.' },
+  { d: 'A quanti gradi corrisponde 1 radiante?',
+    o: ['circa 45&deg;', 'circa 57,3&deg;', 'circa 60&deg;', 'circa 90&deg;'], k: 1,
+    sp: '1 rad = 180&deg;/&pi; &asymp; 57,3&deg;. Al contrario, 1&deg; &asymp; 0,01745 rad.' },
+  { d: 'L\'area del settore circolare di angolo &theta; e raggio r vale&hellip;',
+    o: ['&theta; r&sup2;', '&frac12; &theta; r&sup2;', '&theta; r', '2&pi; &theta; r'], k: 1,
+    sp: 'Dalla proporzione A : &pi;r&sup2; = &theta; : 2&pi; segue A = &frac12; &theta; r&sup2;.' },
+  { d: 'Quanto vale sin 150&deg;?',
+    o: ['1/2', '&minus;1/2', '&radic;3/2', '&minus;&radic;3/2'], k: 0,
+    sp: '150&deg; = 180&deg; &minus; 30&deg;, e sin(&pi; &minus; &theta;) = sin &theta; = 1/2.' },
+  { d: 'Quanto vale cos 120&deg;?',
+    o: ['1/2', '&minus;1/2', '&radic;3/2', '&minus;&radic;3/2'], k: 1,
+    sp: '120&deg; = 180&deg; &minus; 60&deg;, e cos(&pi; &minus; &theta;) = &minus;cos &theta; = &minus;1/2.' },
+  { d: 'Il grafico della funzione inversa f&#8315;&sup1; &egrave; simmetrico a quello di f rispetto&hellip;',
+    o: ['all\'asse x', 'all\'asse y', 'alla retta y = x', 'all\'origine'], k: 2,
+    sp: 'La bisettrice del I e III quadrante scambia ascisse e ordinate: esattamente ci&ograve; che fa l\'inversa.' },
+  { d: 'La cosinusoide si ottiene dalla sinusoide&hellip;',
+    o: ['traslandola di &pi;/2 verso sinistra', 'traslandola di &pi; verso destra', 'ribaltandola sull\'asse x', 'raddoppiandone il periodo'], k: 0,
+    sp: 'cos x = sin(x + &pi;/2): stessa forma, sfasata di un quarto di periodo.' },
+  { d: 'Disegnando y = 1/f(x), dove f(x) = 0 si ottiene&hellip;',
+    o: ['uno zero', 'un asintoto verticale', 'un punto di contatto', 'un asintoto orizzontale'], k: 1,
+    sp: 'Il reciproco di una quantit&agrave; che tende a zero tende a infinito.' },
+  { d: 'Su ogni ramo del suo dominio la tangente &egrave;&hellip;',
+    o: ['sempre crescente', 'sempre decrescente', 'crescente e poi decrescente', 'costante'], k: 0,
+    sp: 'L\'ordinata del punto sulla retta tangente cresce sia nel I sia nel II quadrante.' },
+  { d: 'sin x = &minus;7 quante soluzioni reali ha?',
+    o: ['due per ogni giro', 'infinite', 'una sola', 'nessuna'], k: 3,
+    sp: 'Il seno sta sempre fra &minus;1 e 1: la retta y = &minus;7 non incontra mai la circonferenza.' },
+  { d: 'La formula cos 2&alpha; = 2cos&sup2;&alpha; &minus; 1 si ottiene&hellip;',
+    o: ['dalle parametriche', 'da cos&sup2;&alpha; &minus; sin&sup2;&alpha; usando sin&sup2; = 1 &minus; cos&sup2;', 'dalla bisezione del seno', 'per definizione'], k: 1,
+    sp: 'Si sostituisce sin&sup2;&alpha; = 1 &minus; cos&sup2;&alpha; nella formula di duplicazione.' },
+  { d: 'tan(&theta;/2) = (1 &minus; cos&theta;) / sin&theta; porta il doppio segno &plusmn;?',
+    o: ['s&igrave;, come seno e coseno', 'no, il segno &egrave; gi&agrave; determinato', 'solo nel II quadrante', 'solo se &theta; &gt; &pi;'], k: 1,
+    sp: 'A differenza di sin(&theta;/2) e cos(&theta;/2), l\'espressione della tangente non richiede la radice.' },
+  { d: 'La condizione perch&eacute; esistano le formule parametriche &egrave;&hellip;',
+    o: ['&alpha; &ne; &pi;/2 + k&pi;', '&alpha; &ne; k&pi;', '&alpha; &ne; &pi; + 2k&pi;', 'nessuna'], k: 2,
+    sp: 'Serve che esista t = tan(&alpha;/2): per &alpha; = &pi; + 2k&pi; la met&agrave; cade su &pi;/2 + k&pi;.' },
+  { d: 'Quale angolo &egrave; individuato dallo stesso secondo lato di 30&deg;?',
+    o: ['&minus;330&deg;', '&minus;30&deg;', '210&deg;', '150&deg;'], k: 0,
+    sp: '&minus;330&deg; = 30&deg; &minus; 360&deg;: stesso lato, un giro in senso orario.' },
+  { d: 'sin&sup2;&theta; significa&hellip;',
+    o: ['sin(&theta;&sup2;)', '(sin &theta;)&sup2;', '2 sin &theta;', 'sin &theta; &middot; &theta;'], k: 1,
+    sp: '&Egrave; solo un\'abbreviazione per il quadrato del seno, non del suo argomento.' },
+  { d: 'Il coseno &egrave; crescente&hellip;',
+    o: ['nel I e nel II quadrante', 'nel III e nel IV quadrante', 'sempre', 'mai'], k: 1,
+    sp: 'Da &pi; a 2&pi; l\'ascissa del punto passa da &minus;1 a 1: il coseno cresce.' },
+  { d: 'La secante tocca la cosinusoide&hellip;',
+    o: ['dove cos x = 0', 'dove cos x = &plusmn;1', 'in ogni punto', 'mai'], k: 1,
+    sp: 'Dove una funzione vale 1 o &minus;1 il suo reciproco vale lo stesso: i grafici si toccano.' },
+  { d: 'Un numero &egrave; multiplo di 60 se finisce per 0, ha somma delle cifre divisibile per 3 e&hellip;',
+    o: ['la penultima cifra &egrave; pari', 'la penultima cifra &egrave; dispari', 'la prima cifra &egrave; pari', 'nessuna condizione in pi&ugrave;'], k: 0,
+    sp: 'Es. 120: penultima cifra 2, pari, e 120 = 60 &middot; 2. Invece 150 ha penultima cifra dispari e non &egrave; multiplo di 60.' }
+];
+
+const formule = [
+  { c: 'blue', t: 'Radiante', f: '&theta; = &#8467; / r', n: '&pi; rad = 180&deg;; 1 rad &asymp; 57,3&deg;' },
+  { c: 'blue', t: 'Conversioni', f: '&theta;<sub>rad</sub> = &theta;&deg; &middot; &pi;/180', n: '&theta;&deg; = &theta;<sub>rad</sub> &middot; 180/&pi;' },
+  { c: 'cyan', t: 'Arco', f: '&#8467; = &theta; &middot; r', n: '&theta; obbligatoriamente in radianti' },
+  { c: 'cyan', t: 'Settore circolare', f: 'A = &frac12; &theta; r&sup2;', n: '&theta; obbligatoriamente in radianti' },
+  { c: 'teal', t: 'Prima relazione', f: 'cos&sup2;&theta; + sin&sup2;&theta; = 1', n: 'vale per ogni &theta; reale' },
+  { c: 'teal', t: 'Seconda relazione', f: 'tan &theta; = sin &theta; / cos &theta;', n: 'con &theta; &ne; &pi;/2 + k&pi;' },
+  { c: 'teal', t: 'Relazione derivata', f: '1 + tan&sup2;&theta; = 1 / cos&sup2;&theta;', n: 'utile quando si conosce solo la tangente' },
+  { c: 'purple', t: 'Periodicit&agrave;', f: 'sin(&alpha; + 2k&pi;) = sin &alpha;', n: 'idem per il coseno; per la tangente il periodo &egrave; &pi;' },
+  { c: 'purple', t: 'Reciproche', f: 'csc = 1/sin &nbsp; sec = 1/cos &nbsp; cot = 1/tan', n: 'csc e cot non definite in k&pi;; sec in &pi;/2 + k&pi;' },
+  { c: 'green', t: 'Addizione &mdash; coseno', f: 'cos(&alpha; &plusmn; &beta;) = cos&alpha; cos&beta; &#8723; sin&alpha; sin&beta;', n: 'il segno si inverte' },
+  { c: 'green', t: 'Addizione &mdash; seno', f: 'sin(&alpha; &plusmn; &beta;) = sin&alpha; cos&beta; &plusmn; cos&alpha; sin&beta;', n: 'il segno si mantiene' },
+  { c: 'green', t: 'Addizione &mdash; tangente', f: 'tan(&alpha; &plusmn; &beta;) = (tan&alpha; &plusmn; tan&beta;) / (1 &#8723; tan&alpha; tan&beta;)', n: 'sopra come chiedi, sotto il contrario' },
+  { c: 'orange', t: 'Duplicazione', f: 'sin 2&alpha; = 2 sin&alpha; cos&alpha;', n: 'cos 2&alpha; = cos&sup2;&alpha; &minus; sin&sup2;&alpha; = 2cos&sup2;&alpha; &minus; 1' },
+  { c: 'orange', t: 'Duplicazione &mdash; tangente', f: 'tan 2&alpha; = 2tan&alpha; / (1 &minus; tan&sup2;&alpha;)', n: 'attenzione al quadrato al denominatore' },
+  { c: 'rose', t: 'Bisezione', f: 'sin(&theta;/2) = &plusmn;&radic;((1 &minus; cos&theta;) / 2)', n: 'cos(&theta;/2) = &plusmn;&radic;((1 + cos&theta;) / 2)' },
+  { c: 'rose', t: 'Bisezione &mdash; tangente', f: 'tan(&theta;/2) = (1 &minus; cos&theta;) / sin&theta;', n: 'nessun &plusmn;: il segno &egrave; gi&agrave; determinato' },
+  { c: 'amber', t: 'Parametriche (t = tan &alpha;/2)', f: 'sin&alpha; = 2t/(1+t&sup2;)', n: 'cos&alpha; = (1&minus;t&sup2;)/(1+t&sup2;); tan&alpha; = 2t/(1&minus;t&sup2;)' },
+  { c: 'indigo', t: 'Equazioni elementari', f: 'sin x = m &rarr; &alpha; + 2k&pi; &or; &pi; &minus; &alpha; + 2k&pi;', n: 'cos x = m &rarr; &plusmn;&alpha; + 2k&pi;; tan x = m &rarr; &alpha; + k&pi;' }
+];
+
+const associati = [
+  ['&minus;&theta;', '&minus;sin &theta;', 'cos &theta;', '&minus;tan &theta;'],
+  ['&pi; &minus; &theta;', 'sin &theta;', '&minus;cos &theta;', '&minus;tan &theta;'],
+  ['&pi; + &theta;', '&minus;sin &theta;', '&minus;cos &theta;', 'tan &theta;'],
+  ['&pi;/2 + &theta;', 'cos &theta;', '&minus;sin &theta;', '&minus;cot &theta;'],
+  ['&pi;/2 &minus; &theta;', 'cos &theta;', 'sin &theta;', 'cot &theta;'],
+  ['2&pi; &minus; &theta;', '&minus;sin &theta;', 'cos &theta;', '&minus;tan &theta;']
+];
+
+const notevoli = [
+  ['0&deg;', '0', '1', '0', '0'],
+  ['30&deg;', '&pi;/6', '&radic;3/2', '1/2', '&radic;3/3'],
+  ['45&deg;', '&pi;/4', '&radic;2/2', '&radic;2/2', '1'],
+  ['60&deg;', '&pi;/3', '1/2', '&radic;3/2', '&radic;3'],
+  ['90&deg;', '&pi;/2', '0', '1', '&#8708;'],
+  ['180&deg;', '&pi;', '&minus;1', '0', '0'],
+  ['270&deg;', '3&pi;/2', '0', '&minus;1', '&#8708;']
+];
+
+/* ============================================================ STATO */
+const QUIZ_LEN = 12;
+
+function mescola(a) {
+  const v = a.slice();
+  for (let i = v.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [v[i], v[j]] = [v[j], v[i]];
+  }
+  return v;
+}
+
+/* Estrae QUIZ_LEN domande a caso dall'archivio e rimescola anche le opzioni,
+   cos&igrave; due tentativi di fila non sono mai identici. */
+function nuovoQuiz() {
+  return mescola(quiz.map((_, i) => i)).slice(0, QUIZ_LEN).map(i => {
+    const q = quiz[i];
+    const ordine = mescola(q.o.map((_, j) => j));
+    return { d: q.d, sp: q.sp, o: ordine.map(j => q.o[j]), k: ordine.indexOf(q.k) };
+  });
+}
+
+const S = {
+  tab: 'teoria',
+  fcOrder: flashcards.map((_, i) => i),
+  fcIndex: 0,
+  fcFlipped: false,
+  quizSet: [],
+  answers: {},
+  submitted: false,
+  angle: 30,          // gradi
+  snap: true
+};
+S.quizSet = nuovoQuiz();
+
+const TABS = [
+  { id: 'teoria',      label: 'Teoria',        icon: I.book },
+  { id: 'esempi',      label: 'Esempi',        icon: I.bulb },
+  { id: 'flashcards',  label: 'Flashcards',    icon: I.layers },
+  { id: 'quiz',        label: 'Quiz',          icon: I.check },
+  { id: 'cerchio',     label: 'Circonferenza', icon: I.compass },
+  { id: 'formulario',  label: 'Formulario',    icon: I.file }
+];
+
+/* ============================================================ VISTE */
+
+function viewTeoria() {
+  return `<div class="space-y-8">` + teoria.map(s => `
+    <section>
+      <h2 class="text-2xl font-bold text-indigo-800 mb-3">${s.n}. ${s.t}</h2>
+      <div class="bg-${s.c}-50 p-4 rounded-lg border-l-4 border-${s.c}-400">
+        <h3 class="text-xl font-semibold text-${s.c}-900 mb-2">${s.sub}</h3>
+        <p class="text-gray-700 leading-relaxed mb-2"><strong>Definizione:</strong> ${s.def}</p>
+        <p class="text-gray-700 leading-relaxed mb-2">${s.body}</p>
+        <p class="text-${s.c}-700 italic">${s.nota}</p>
+      </div>
+    </section>`).join('') + `
+
+    <section>
+      <h2 class="text-2xl font-bold text-indigo-800 mb-3">Tabella degli angoli associati</h2>
+      <div class="overflow-x-auto rounded-lg border border-indigo-100">
+        <table class="gt">
+          <thead><tr><th>Angolo</th><th>seno</th><th>coseno</th><th>tangente</th></tr></thead>
+          <tbody>${associati.map(r =>
+            `<tr><td class="fml font-semibold text-indigo-900">${r[0]}</td>
+                 <td class="fml">${r[1]}</td><td class="fml">${r[2]}</td><td class="fml">${r[3]}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-lg mt-4">
+        <p class="text-gray-800"><strong>Come si usa:</strong> guarda da quale asse parti. Asse verticale
+        (&pi;/2, 3&pi;/2) &rarr; le funzioni si scambiano. Asse orizzontale (0, &pi;, 2&pi;) &rarr; restano
+        le stesse. Poi il segno lo decide il quadrante d'arrivo.</p>
+      </div>
+    </section>` + `</div>`;
+}
+
+function viewEsempi() {
+  return `<div class="space-y-6">` + esempi.map((e, i) => `
+    <div class="bg-gradient-to-r from-${e.c}-50 to-${e.c}-100 p-5 rounded-lg">
+      <h3 class="text-xl font-semibold text-${e.c}-900 mb-3">Esempio ${i + 1}: ${e.t}</h3>
+      <p class="text-gray-700 mb-2"><strong>Problema:</strong> ${e.prob}</p>
+      <p class="text-gray-700 mb-2"><strong>Soluzione:</strong></p>
+      <div class="bg-white p-4 rounded space-y-2 fml text-sm">
+        ${e.steps.map(s => `<p>${s}</p>`).join('')}
+        <p class="text-green-700">&#10003; ${e.ver}</p>
+      </div>
+    </div>`).join('') + `</div>`;
+}
+
+function viewFlashcards() {
+  const card = flashcards[S.fcOrder[S.fcIndex]];
+  return `
+    <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+      <p class="text-indigo-800 font-semibold">Carta ${S.fcIndex + 1} di ${flashcards.length}</p>
+      <button data-act="shuffle"
+        class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-50 transition">
+        ${I.rotate} Mescola
+      </button>
+    </div>
+
+    <div data-act="flip"
+      class="card-face bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl p-8 min-h-64 flex items-center justify-center cursor-pointer shadow-xl"
+      style="min-height:16rem">
+      <div class="text-center text-white">
+        <p class="text-sm mb-4 opacity-80 tracking-widest">${S.fcFlipped ? 'RISPOSTA' : 'DOMANDA'}</p>
+        <p class="text-xl font-semibold leading-relaxed">${S.fcFlipped ? card.r : card.d}</p>
+        <p class="text-sm mt-6 opacity-60">Clicca per girare la carta</p>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-5">
+      <button data-act="prev"
+        class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-semibold bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-50 transition">
+        ${I.left} Precedente
+      </button>
+      <button data-act="next"
+        class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+        Successiva ${I.right}
+      </button>
+    </div>`;
+}
+
+function viewQuiz() {
+  const set = S.quizSet;
+  if (!S.submitted) {
+    return `
+      <div class="bg-indigo-50 border-l-4 border-indigo-400 p-4 rounded-lg mb-5">
+        <p class="text-gray-800 text-sm"><strong>${set.length} domande estratte a caso</strong> da un archivio
+        di ${quiz.length}, con le risposte in ordine sempre diverso. Ogni tentativo &egrave; un quiz nuovo.</p>
+      </div>
+      <div class="space-y-5">${set.map((q, i) => `
+        <div class="bg-gray-50 p-5 rounded-lg">
+          <p class="font-semibold text-gray-800 mb-3">${i + 1}. ${q.d}</p>
+          <div class="space-y-2">${q.o.map((op, oi) => `
+            <label class="flex items-center gap-3 p-3 bg-white rounded-lg cursor-pointer hover:bg-indigo-50 transition">
+              <input type="radio" name="q${i}" value="${oi}" data-act="answer"
+                     class="w-4 h-4 text-indigo-600" ${S.answers[i] === oi ? 'checked' : ''}>
+              <span class="text-gray-700 fml">${op}</span>
+            </label>`).join('')}
+          </div>
+        </div>`).join('')}
+      </div>
+      <button data-act="submit"
+        class="w-full mt-6 px-4 py-3 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+        Correggi il quiz
+      </button>`;
+  }
+
+  const score = set.reduce((a, q, i) => a + (S.answers[i] === q.k ? 1 : 0), 0);
+  const total = set.length;
+  const msg = score === total ? '🎉 Perfetto!' :
+              score >= total * 0.7 ? '👍 Ottimo lavoro!' :
+              score >= total * 0.5 ? '📚 Continua a studiare!' :
+                                     '💪 Riprova dopo aver studiato!';
+  return `
+    <div class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-6 rounded-lg mb-6 text-center">
+      <h3 class="text-2xl font-bold mb-2">Risultati</h3>
+      <p class="text-4xl font-bold">${score} / ${total}</p>
+      <p class="text-lg mt-2">${msg}</p>
+    </div>
+    <div class="space-y-4">${set.map((q, i) => {
+      const mine = S.answers[i];
+      const good = mine === q.k;
+      return `
+        <div class="p-5 rounded-lg border-l-4 ${good ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}">
+          <p class="font-semibold text-gray-800 mb-2 flex items-start gap-2">
+            <span class="${good ? 'text-green-600' : 'text-red-600'} mt-1">${good ? I.ok : I.x}</span>
+            <span>${i + 1}. ${q.d}</span>
+          </p>
+          <p class="text-sm text-gray-700 fml">La tua risposta: ${mine === undefined ? '&mdash;' : q.o[mine]}</p>
+          ${good ? '' : `<p class="text-sm text-green-800 fml font-semibold">Corretta: ${q.o[q.k]}</p>`}
+          <p class="text-sm text-gray-600 italic mt-2">${q.sp}</p>
+        </div>`;
+    }).join('')}
+    </div>
+    <button data-act="retry"
+      class="w-full mt-6 flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+      ${I.rotate} Nuovo quiz (altre domande)
+    </button>`;
+}
+
+function viewFormulario() {
+  return `
+    <div class="grid gap-4 sm:grid-cols-2">${formule.map(f => `
+      <div class="bg-gradient-to-br from-${f.c}-50 to-${f.c}-100 p-4 rounded-lg">
+        <h3 class="font-bold text-${f.c}-900 mb-2">${f.t}</h3>
+        <p class="fml text-lg text-gray-900">${f.f}</p>
+        <p class="text-sm text-gray-600 mt-1">${f.n}</p>
+      </div>`).join('')}
+    </div>
+
+    <h3 class="text-xl font-bold text-indigo-800 mt-8 mb-3">Valori notevoli</h3>
+    <div class="overflow-x-auto rounded-lg border border-indigo-100">
+      <table class="gt">
+        <thead><tr><th>Gradi</th><th>Radianti</th><th>coseno</th><th>seno</th><th>tangente</th></tr></thead>
+        <tbody>${notevoli.map(r =>
+          `<tr><td class="font-semibold text-indigo-900">${r[0]}</td>${r.slice(1).map(v => `<td class="fml">${v}</td>`).join('')}</tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-lg mt-6">
+      <h3 class="font-bold text-yellow-900 mb-2">Gli errori che fanno tutti</h3>
+      <ul class="list-disc pl-5 space-y-1 text-gray-800 text-sm">
+        <li>Scrivere <span class="fml">x = &plusmn;&alpha; + 2k&pi;</span> per il <strong>seno</strong>: quella &egrave; la formula del coseno.</li>
+        <li>Aggiungere <span class="fml">2k&pi;</span> alla <strong>tangente</strong>: il suo periodo &egrave; &pi;.</li>
+        <li>Dimenticare il <strong>quadrante</strong> quando si sceglie il segno di una radice.</li>
+        <li>Nel denominatore di <span class="fml">tan(&alpha; &minus; &beta;)</span> ci va il <strong>pi&ugrave;</strong>, non il meno.</li>
+        <li>Nelle parametriche il denominatore &egrave; <span class="fml">1 + t&sup2;</span>: il quadrato non si dimentica.</li>
+        <li>Usare <span class="fml">&#8467; = &theta;r</span> con &theta; in gradi: va convertito in radianti.</li>
+      </ul>
+    </div>
+
+    <div class="bg-indigo-50 border-l-4 border-indigo-400 p-4 rounded-lg mt-4">
+      <p class="text-gray-800 text-sm">Ti serve la versione lunga, con le dimostrazioni e i grafici?
+      <a class="text-indigo-700 underline font-semibold" href="formulario-goniometria.html">Apri il formulario completo</a>.</p>
+    </div>`;
+}
+
+/* ------------------------------------------------ CIRCONFERENZA INTERATTIVA */
+const CX = 190, CY = 190, RR = 130;
+
+function fracPi(deg) {
+  // restituisce la misura in radianti come frazione di pi greco, se possibile
+  let num = deg, den = 180;
+  const g = (a, b) => b ? g(b, a % b) : a;
+  const d = g(Math.abs(num), den) || 1;
+  num /= d; den /= d;
+  if (num === 0) return '0';
+  const np = (num === 1 ? '' : num === -1 ? '&minus;' : (num < 0 ? '&minus;' + Math.abs(num) : num)) + '&pi;';
+  return den === 1 ? np : np + '/' + den;
+}
+
+const EXACT = {
+  0:   ['1', '0', '0'],            30:  ['&radic;3/2', '1/2', '&radic;3/3'],
+  45:  ['&radic;2/2', '&radic;2/2', '1'], 60:  ['1/2', '&radic;3/2', '&radic;3'],
+  90:  ['0', '1', '&#8708;'],      120: ['&minus;1/2', '&radic;3/2', '&minus;&radic;3'],
+  135: ['&minus;&radic;2/2', '&radic;2/2', '&minus;1'], 150: ['&minus;&radic;3/2', '1/2', '&minus;&radic;3/3'],
+  180: ['&minus;1', '0', '0'],     210: ['&minus;&radic;3/2', '&minus;1/2', '&radic;3/3'],
+  225: ['&minus;&radic;2/2', '&minus;&radic;2/2', '1'], 240: ['&minus;1/2', '&minus;&radic;3/2', '&radic;3'],
+  270: ['0', '&minus;1', '&#8708;'], 300: ['1/2', '&minus;&radic;3/2', '&minus;&radic;3'],
+  315: ['&radic;2/2', '&minus;&radic;2/2', '&minus;1'], 330: ['&radic;3/2', '&minus;1/2', '&minus;&radic;3/3']
+};
+
+/* Lo scheletro SVG si disegna UNA volta sola: durante il trascinamento si
+   aggiornano soltanto gli attributi, altrimenti rimpiazzare il nodo farebbe
+   perdere il pointer capture e il drag si interromperebbe al primo movimento. */
+function circleSvg() {
+  const tanX = CX + RR;
+  const ticks = [];
+  for (let d = 0; d < 360; d += 30) {
+    const r = d * Math.PI / 180;
+    ticks.push(`<circle cx="${(CX + RR * Math.cos(r)).toFixed(1)}" cy="${(CY - RR * Math.sin(r)).toFixed(1)}" r="2.5" fill="#c7d2fe"/>`);
+  }
+  return `
+  <svg id="circleSvg" viewBox="0 0 380 380" class="w-full h-auto max-w-sm mx-auto block">
+    <line x1="20" y1="${CY}" x2="360" y2="${CY}" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="${CX}" y1="360" x2="${CX}" y2="20" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="${tanX}" y1="20" x2="${tanX}" y2="360" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4,4" opacity="0.55"/>
+    <circle cx="${CX}" cy="${CY}" r="${RR}" fill="none" stroke="#4f46e5" stroke-width="2"/>
+    ${ticks.join('')}
+    <line id="rayLine" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,4"/>
+    <path id="arcPath" fill="none" stroke="#4f46e5" stroke-width="1.6"/>
+    <line id="opLine" x1="${CX}" y1="${CY}" stroke="#312e81" stroke-width="2"/>
+    <line id="cosSeg" x1="${CX}" y1="${CY}" y2="${CY}" stroke="#e11d48" stroke-width="4"/>
+    <line id="sinSeg" y1="${CY}" stroke="#059669" stroke-width="4"/>
+    <line id="tanSeg" x1="${tanX}" y1="${CY}" x2="${tanX}" stroke="#d97706" stroke-width="4"/>
+    <circle id="pHalo" r="12" fill="#312e81" opacity="0.15"/>
+    <circle id="pDot" r="7" fill="#312e81"/>
+    <text x="${CX + 8}" y="${CY - 8}" font-size="11" fill="#64748b">O</text>
+    <text x="${tanX + 4}" y="${CY + 16}" font-size="10" fill="#94a3b8">A(1;0)</text>
+  </svg>`;
+}
+
+function updateCircle() {
+  const svg = document.getElementById('circleSvg');
+  if (!svg) return;
+  const g = id => svg.querySelector('#' + id);
+  const a = S.angle * Math.PI / 180;
+  const px = CX + RR * Math.cos(a), py = CY - RR * Math.sin(a);
+  const tanX = CX + RR;
+  const c = Math.cos(a);
+
+  g('opLine').setAttribute('x2', px.toFixed(1));
+  g('opLine').setAttribute('y2', py.toFixed(1));
+  g('cosSeg').setAttribute('x2', px.toFixed(1));
+  g('sinSeg').setAttribute('x1', px.toFixed(1));
+  g('sinSeg').setAttribute('x2', px.toFixed(1));
+  g('sinSeg').setAttribute('y2', py.toFixed(1));
+  g('pDot').setAttribute('cx', px.toFixed(1));
+  g('pDot').setAttribute('cy', py.toFixed(1));
+  g('pHalo').setAttribute('cx', px.toFixed(1));
+  g('pHalo').setAttribute('cy', py.toFixed(1));
+
+  const tanVal = Math.abs(c) < 1e-9 ? null : Math.tan(a);
+  const visibile = tanVal !== null && Math.abs(tanVal) <= 2.4;
+  g('tanSeg').style.display = visibile ? '' : 'none';
+  g('rayLine').style.display = visibile ? '' : 'none';
+  if (visibile) {
+    const tanY = CY - RR * tanVal;
+    g('tanSeg').setAttribute('y2', tanY.toFixed(1));
+    // retta completa per O: passa sempre sia per P sia per il punto (1; tan θ),
+    // anche quando P sta nel semipiano opposto alla tangente
+    g('rayLine').setAttribute('x1', tanX);
+    g('rayLine').setAttribute('y1', tanY.toFixed(1));
+    g('rayLine').setAttribute('x2', (2 * CX - tanX).toFixed(1));
+    g('rayLine').setAttribute('y2', (2 * CY - tanY).toFixed(1));
+  }
+
+  const arcR = 34, big = S.angle > 180 ? 1 : 0;
+  g('arcPath').setAttribute('d',
+    `M ${CX + arcR} ${CY} A ${arcR} ${arcR} 0 ${big} 0 ${(CX + arcR * Math.cos(a)).toFixed(1)} ${(CY - arcR * Math.sin(a)).toFixed(1)}`);
+}
+
+function circleReadout() {
+  const deg = S.angle;
+  const a = deg * Math.PI / 180;
+  const ex = EXACT[deg];
+  const co = ex ? ex[0] : Math.cos(a).toFixed(3).replace('-', '&minus;').replace('.', ',');
+  const si = ex ? ex[1] : Math.sin(a).toFixed(3).replace('-', '&minus;').replace('.', ',');
+  const ta = ex ? ex[2] : (Math.abs(Math.cos(a)) < 1e-9 ? '&#8708;' : Math.tan(a).toFixed(3).replace('-', '&minus;').replace('.', ','));
+  const quad = deg === 0 || deg === 90 || deg === 180 || deg === 270 ? 'sull\'asse'
+             : deg < 90 ? 'I quadrante' : deg < 180 ? 'II quadrante' : deg < 270 ? 'III quadrante' : 'IV quadrante';
+  return `
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 p-3 rounded-lg">
+        <p class="text-xs font-bold text-indigo-800 tracking-wider">ANGOLO</p>
+        <p class="fml text-lg text-gray-900">${deg}&deg; <span class="text-indigo-700">= ${fracPi(deg)}</span></p>
+        <p class="text-xs text-indigo-700">${quad}</p>
+      </div>
+      <div class="bg-gradient-to-br from-rose-50 to-rose-100 p-3 rounded-lg">
+        <p class="text-xs font-bold text-rose-800 tracking-wider">COSENO</p>
+        <p class="fml text-lg text-gray-900">${co}</p>
+        <p class="text-xs text-rose-700">ascissa di P</p>
+      </div>
+      <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 rounded-lg">
+        <p class="text-xs font-bold text-emerald-800 tracking-wider">SENO</p>
+        <p class="fml text-lg text-gray-900">${si}</p>
+        <p class="text-xs text-emerald-700">ordinata di P</p>
+      </div>
+      <div class="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg">
+        <p class="text-xs font-bold text-amber-800 tracking-wider">TANGENTE</p>
+        <p class="fml text-lg text-gray-900">${ta}</p>
+        <p class="text-xs text-amber-700">pendenza di OP</p>
+      </div>
+    </div>`;
+}
+
+function viewCerchio() {
+  return `
+    <p class="text-gray-700 mb-4">Trascina il punto sulla circonferenza (o usa il cursore) e guarda come
+    cambiano i tre segmenti: <span class="text-rose-600 font-semibold">coseno</span> sull'asse x,
+    <span class="text-emerald-600 font-semibold">seno</span> in verticale,
+    <span class="text-amber-600 font-semibold">tangente</span> sulla retta condotta per A(1;0).</p>
+
+    <div id="svgBox">${circleSvg()}</div>
+
+    <div class="mt-5 mb-5">
+      <input id="angleRange" type="range" min="0" max="359" step="1" value="${S.angle}"
+             class="w-full accent-indigo-600">
+      <div class="flex items-center justify-between mt-3 flex-wrap gap-3">
+        <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+          <input id="snapCk" type="checkbox" class="w-4 h-4 text-indigo-600" ${S.snap ? 'checked' : ''}>
+          Aggancia agli angoli notevoli (ogni 15&deg;)
+        </label>
+        <div class="flex gap-2 flex-wrap">
+          ${[0, 30, 45, 60, 90, 135, 180, 270].map(d =>
+            `<button data-ang="${d}" class="px-3 py-1 rounded-lg text-sm font-semibold bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-50 transition">${d}&deg;</button>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div id="readout">${circleReadout()}</div>
+
+    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-lg mt-6">
+      <p class="text-gray-800 text-sm"><strong>Cosa osservare.</strong> Il coseno &egrave; lungo quanto la
+      proiezione di OP sull'asse x, e non pu&ograve; mai superare 1. Quando P si avvicina a 90&deg; il coseno
+      va a zero e la tangente esplode: &egrave; l&igrave; che nasce l'asintoto verticale della tangentoide.
+      Nota anche che a 90&deg; e a 270&deg; la tangente non esiste, mentre il seno vale &plusmn;1.</p>
+    </div>`;
+}
+
+/* ============================================================ RENDER */
+const VIEWS = {
+  teoria: viewTeoria, esempi: viewEsempi, flashcards: viewFlashcards,
+  quiz: viewQuiz, cerchio: viewCerchio, formulario: viewFormulario
+};
+
+const tabsEl = document.getElementById('tabs');
+const contentEl = document.getElementById('content');
+
+function renderTabs() {
+  tabsEl.innerHTML = TABS.map(t => `
+    <button data-tab="${t.id}"
+      class="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition ${
+        S.tab === t.id ? 'bg-indigo-600 text-white shadow' : 'bg-white text-indigo-600 hover:bg-indigo-50'}">
+      ${t.icon}${t.label}
+    </button>`).join('');
+}
+
+function render(scrollTop) {
+  renderTabs();
+  contentEl.innerHTML = VIEWS[S.tab]();
+  if (S.tab === 'cerchio') wireCircle();
+  if (scrollTop) window.scrollTo(0, 0);
+}
+
+/* ------------------------------------------------------------ eventi */
+tabsEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]');
+  if (!b) return;
+  S.tab = b.dataset.tab;
+  render(true);
+});
+
+contentEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b) {
+    switch (b.dataset.act) {
+      case 'flip':    S.fcFlipped = !S.fcFlipped; return render();
+      case 'next':    S.fcIndex = (S.fcIndex + 1) % flashcards.length; S.fcFlipped = false; return render();
+      case 'prev':    S.fcIndex = (S.fcIndex - 1 + flashcards.length) % flashcards.length; S.fcFlipped = false; return render();
+      case 'shuffle': S.fcOrder = mescola(S.fcOrder); S.fcIndex = 0; S.fcFlipped = false; return render();
+      case 'submit':  S.submitted = true; return render(true);
+      case 'retry':   S.submitted = false; S.answers = {}; S.quizSet = nuovoQuiz(); return render(true);
+    }
+  }
+  const ang = e.target.closest('[data-ang]');
+  if (ang) { S.angle = +ang.dataset.ang; return refreshCircle(); }
+});
+
+contentEl.addEventListener('change', e => {
+  if (e.target.matches('[data-act="answer"]')) {
+    const i = +e.target.name.slice(1);
+    S.answers[i] = +e.target.value;
+  }
+});
+
+/* ------------------------------------------------ interazione circonferenza */
+function refreshCircle(skipRange) {
+  const out = document.getElementById('readout');
+  const rng = document.getElementById('angleRange');
+  updateCircle();
+  if (out) out.innerHTML = circleReadout();
+  if (rng && !skipRange) rng.value = S.angle;
+}
+
+function setAngleFromPoint(clientX, clientY, svg) {
+  const r = svg.getBoundingClientRect();
+  const x = (clientX - r.left) / r.width * 380 - CX;
+  const y = CY - (clientY - r.top) / r.height * 380;
+  let deg = Math.atan2(y, x) * 180 / Math.PI;
+  if (deg < 0) deg += 360;
+  if (S.snap) deg = Math.round(deg / 15) * 15 % 360;
+  else deg = Math.round(deg);
+  S.angle = deg;
+  refreshCircle();
+}
+
+function attachDrag() {
+  const svg = document.getElementById('circleSvg');
+  if (!svg) return;
+  let dragging = false;
+  const down = e => { dragging = true; svg.setPointerCapture(e.pointerId); setAngleFromPoint(e.clientX, e.clientY, svg); };
+  const move = e => { if (dragging) setAngleFromPoint(e.clientX, e.clientY, svg); };
+  const up   = () => { dragging = false; };
+  svg.addEventListener('pointerdown', down);
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerup', up);
+  svg.addEventListener('pointercancel', up);
+}
+
+function wireCircle() {
+  updateCircle();
+  attachDrag();
+  const rng = document.getElementById('angleRange');
+  rng.addEventListener('input', () => {
+    let d = +rng.value;
+    if (S.snap) d = Math.round(d / 15) * 15 % 360;
+    S.angle = d;
+    refreshCircle(true);
+  });
+  document.getElementById('snapCk').addEventListener('change', e => {
+    S.snap = e.target.checked;
+    if (S.snap) S.angle = Math.round(S.angle / 15) * 15 % 360;
+    refreshCircle();
+  });
+}
+
+render();
+</script>
+</body>
+</html>
